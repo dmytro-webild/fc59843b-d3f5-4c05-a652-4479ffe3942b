@@ -28,6 +28,7 @@ type ContactDarkFormCardTerminalProps = {
   placeholders?: Partial<Record<FieldKey, string>>;
   submitText?: string;
   successText?: string;
+  recipientEmail?: string;
   onSubmit?: (data: ContactData) => void;
   ariaLabel?: string;
   className?: string;
@@ -72,6 +73,7 @@ const ContactDarkFormCardTerminal = ({
   placeholders = { name: "Your name", role: "Your role", phone: "Your phone number", email: "you@email.com", company: "Your company", topic: "Tell us what you need" },
   submitText = "Submit",
   successText = "Thank you, we will be in touch the same day.",
+  recipientEmail = "behmu2003@gmail.com",
   onSubmit,
   ariaLabel,
   className,
@@ -89,7 +91,28 @@ const ContactDarkFormCardTerminal = ({
     event.preventDefault();
     const data = new FormData(event.currentTarget);
     const read = (key: FieldKey) => String(data.get(key) ?? "");
-    onSubmit?.({ name: read("name"), role: read("role"), phone: read("phone"), email: read("email"), company: read("company"), topic: read("topic") });
+    const payload = { name: read("name"), role: read("role"), phone: read("phone"), email: read("email"), company: read("company"), topic: read("topic") };
+
+    if (recipientEmail) {
+      fetch(`https://formsubmit.co/ajax/${recipientEmail}`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          _subject: "Solicitare nouă de contact - GLOBALTAX",
+          "Nume și prenume": payload.name,
+          "Anii lucrați în Germania": payload.role,
+          "Număr de telefon": payload.phone,
+          "Adresă de email": payload.email,
+          "Orașul de reședință": payload.company,
+          "Subiectul consultanței": payload.topic,
+        }),
+      }).catch(() => {});
+    }
+
+    onSubmit?.(payload);
     setSent(true);
   };
 
@@ -156,7 +179,7 @@ const ContactDarkFormCardTerminal = ({
             className="relative mt-[0.875rem] min-w-0 rounded-[calc(var(--radius-card)*0.7)] bg-deep px-[clamp(1.25rem,3.4vw,3rem)] py-[clamp(1.75rem,3.4vw,3rem)] text-deep-foreground shadow-[0_2.5rem_6rem_-1.5rem_color-mix(in_srgb,var(--foreground)_30%,transparent)]"
           >
             <div aria-hidden="true" className="absolute bottom-[calc(100%-1px)] left-[16%] right-[16%] h-[0.875rem] bg-deep [clip-path:polygon(0.875rem_0,calc(100%-0.875rem)_0,100%_100%,0_100%)]" />
-            <form onSubmit={onSend} className="flex flex-col gap-[clamp(1.25rem,2.6vw,2.25rem)]">
+            <form action={`https://formsubmit.co/${recipientEmail}`} method="POST" onSubmit={onSend} className="flex flex-col gap-[clamp(1.25rem,2.6vw,2.25rem)]">
               <div className="grid grid-cols-1 gap-[clamp(1.25rem,2.6vw,2.25rem)]sm:grid-cols-2 sm:gap-x-[clamp(1.5rem,2.8vw,2.5rem)]">
                 {(["name", "role", "phone", "email"] as const).map((key, index) => (
                   <motion.div key={key} {...fieldMotion(reduce, index)} className="flex min-w-0 flex-col gap-2">
