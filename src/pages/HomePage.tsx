@@ -223,6 +223,7 @@ export default function HomePage() {
             topic: "Selectează motivul contactului"
           }}
           successText="Îți mulțumim! Un consultant GLOBALTAX te va contacta în cel mai scurt timp."
+          recipientEmail="behmu2003@gmail.com"
         />
       </div>
     </>
